@@ -16,6 +16,10 @@
 ├── index.html          # 主展示页面
 ├── project.html        # 产品体验页面（占位）
 ├── README.md           # 项目说明文档
+├── DEPLOYMENT_GUIDE.md # 安全部署指南
+├── package.json        # Node.js项目配置
+├── api/
+│   └── chat.js         # Vercel Serverless Function代理
 └── assets/             # 图片资源
     ├── profile.jpg          # 个人形象照
     ├── struggle.jpg         # 困境图片
@@ -47,13 +51,32 @@
 - HTML5
 - CSS3 (Tailwind CSS via CDN)
 - 原生JavaScript
-- DeepSeek API (OpenAI兼容格式)
+- DeepSeek API (通过安全代理)
+- Vercel Serverless Functions (API代理和安全存储)
+- Node.js (运行时环境)
 
 ## 🚀 快速开始
 
 1. 克隆项目到本地
 2. 在浏览器中打开 `index.html`
-3. 如需使用AI聊天功能，在 `index.html` 中配置DeepSeek API Key
+3. 如需使用AI聊天功能，请参考 [安全部署指南](DEPLOYMENT_GUIDE.md) 配置安全的API代理
+
+## 🔒 安全部署 (推荐)
+
+为了保护你的API密钥不被泄露，项目已配置了安全的代理方案：
+
+### 核心安全特性
+- ✅ **API密钥零暴露**：密钥存储在服务器端环境变量
+- ✅ **Vercel Serverless Function代理**：保护敏感信息
+- ✅ **CORS保护**：只允许指定来源访问
+- ✅ **错误处理**：友好的用户提示和安全日志
+
+### 部署步骤
+1. 在Vercel设置环境变量 `DEEPSEEK_API_KEY`
+2. 重新部署项目
+3. 验证代理功能
+
+详细步骤请查看 [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)
 
 ## 🌐 在线部署
 

@@ -502,9 +502,23 @@
     <!-- JavaScript -->
     <script>
         // ==================== 配置 ====================
-        // 在此处填入你的 DeepSeek API Key
-        const API_KEY = 'YOUR_DEEPSEEK_API_KEY_HERE'; // 请在Vercel环境变量中设置
-        const API_URL = 'https://api.deepseek.com/v1/chat/completions'; // DeepSeek API 兼容 OpenAI 格式
+        // 使用Vercel Serverless Function代理，API密钥存储在环境变量中
+        // 代理端点地址 - 自动根据当前环境选择
+        const getProxyUrl = () => {
+          // 如果是本地开发环境
+          if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+            return '/api/chat'; // 本地开发时使用相对路径
+          }
+          // 如果是Vercel部署环境
+          if (window.location.hostname.includes('vercel.app')) {
+            return '/api/chat'; // Vercel部署时使用相对路径
+          }
+          // 如果是GitHub Pages或其他环境
+          return 'https://my-vibe-coding-journey.vercel.app/api/chat'; // 指向Vercel代理
+        };
+
+        const PROXY_URL = getProxyUrl(); // 动态获取代理URL
+        const USE_PROXY = true; // 始终使用代理模式，确保API密钥安全
 
         // ==================== 全屏滚动逻辑 ====================
         let currentSlide = 0;
@@ -797,36 +811,37 @@
             }
         }
 
-        // 调用 DeepSeek API
+        // 通过代理调用 DeepSeek API（安全模式）
         async function callDeepSeekAPI() {
-            // 检查 API KEY
-            if (!API_KEY || API_KEY === '在此处填入你的KEY') {
-                hideTypingIndicator();
-                addMessageToUI('老铁，需要先配置 API Key 才能聊天。请在代码顶部填入你的 DeepSeek API Key。', 'bot');
-                return;
-            }
-
             try {
-                const response = await fetch(API_URL, {
+                // 准备请求数据
+                const requestData = {
+                    messages: chatHistory,
+                    max_tokens: 500,
+                    temperature: 0.7
+                };
+
+                // 调用代理服务器
+                const response = await fetch(PROXY_URL, {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${API_KEY}`
+                        'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({
-                        model: 'deepseek-chat',
-                        messages: chatHistory,
-                        max_tokens: 500,
-                        temperature: 0.7
-                    })
+                    body: JSON.stringify(requestData)
                 });
 
                 if (!response.ok) {
-                    throw new Error(`API 请求失败: ${response.status}`);
+                    const errorData = await response.json();
+                    throw new Error(`代理请求失败: ${response.status} - ${errorData.error || '未知错误'}`);
                 }
 
                 const data = await response.json();
-                const botMessage = data.choices[0].message.content;
+
+                if (!data.success) {
+                    throw new Error(`API响应错误: ${data.error || '未知错误'}`);
+                }
+
+                const botMessage = data.response.choices[0].message.content;
 
                 // 移除"正在输入"指示器
                 hideTypingIndicator();
@@ -848,7 +863,21 @@
             } catch (error) {
                 hideTypingIndicator();
                 console.error('API 调用错误:', error);
-                addMessageToUI(`抱歉老铁，出错了: ${error.message}。请检查 API Key 和网络连接。`, 'bot');
+
+                // 提供更友好的错误提示
+                let errorMessage = `抱歉老铁，出错了: ${error.message}`;
+
+                if (error.message.includes('代理请求失败: 500')) {
+                    errorMessage = '服务器配置错误，请检查API密钥配置。';
+                } else if (error.message.includes('代理请求失败: 403')) {
+                    errorMessage = '请求来源不被允许，请联系网站管理员。';
+                } else if (error.message.includes('代理请求失败: 404')) {
+                    errorMessage = '代理服务未找到，请确认代理URL配置正确。';
+                } else if (error.message.includes('网络')) {
+                    errorMessage = '网络连接失败，请检查网络连接后重试。';
+                }
+
+                addMessageToUI(errorMessage, 'bot');
             }
         }
 

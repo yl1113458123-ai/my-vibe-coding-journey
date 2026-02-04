@@ -1,0 +1,23 @@
+{
+  "name": "my-vibe-coding-journey",
+  "version": "1.0.0",
+  "description": "我的Vibe Coding之旅个人展示网页",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "engines": {
+    "node": ">=18.x"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "keywords": [
+    "portfolio",
+    "vibe-coding",
+    "personal-website",
+    "ai-chatbot"
+  ],
+  "author": "Chris雷",
+  "license": "MIT"
+}
