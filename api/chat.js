@@ -3,39 +3,50 @@
 // API密钥存储在Vercel环境变量中，不会暴露给客户端
 
 export default async function handler(req, res) {
+  // 设置CORS头
+  res.setHeader('Access-Control-Allow-Credentials', true);
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
+  res.setHeader(
+    'Access-Control-Allow-Headers',
+    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
+  );
+
+  // 处理OPTIONS请求（预检请求）
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
   // 只允许POST请求
   if (req.method !== 'POST') {
     return res.status(405).json({ error: '只支持POST请求' });
   }
 
-  // 检查请求来源（可选增强安全性）
-  const origin = req.headers.origin || req.headers.referer;
-  const allowedOrigins = [
-    'https://my-vibe-coding-journey.vercel.app',
-    'https://yl1113458123-ai.github.io',
-    'http://localhost:3000',
-    'http://localhost:5500',
-    'http://127.0.0.1:5500',
-    'http://127.0.0.1:3000'
-  ];
-
-  // 如果设置了允许的来源，检查来源
-  if (origin && allowedOrigins.length > 0) {
-    const isAllowed = allowedOrigins.some(allowedOrigin =>
-      origin.startsWith(allowedOrigin)
-    );
-    if (!isAllowed) {
-      console.warn(`请求被拒绝: 来源 ${origin} 不在白名单中`);
-      return res.status(403).json({ error: '来源不被允许' });
-    }
-  }
-
   try {
-    // 从请求中获取消息数据
-    const { messages, max_tokens = 500, temperature = 0.7 } = req.body;
+    // 解析请求体 - 处理不同运行时的req.body
+    let requestBody;
+    if (typeof req.body === 'string') {
+      requestBody = JSON.parse(req.body);
+    } else if (req.body && typeof req.body === 'object') {
+      requestBody = req.body;
+    } else {
+      // 尝试读取流数据
+      const chunks = [];
+      for await (const chunk of req) {
+        chunks.push(chunk);
+      }
+      const body = Buffer.concat(chunks).toString();
+      requestBody = JSON.parse(body);
+    }
+
+    const { messages, max_tokens = 500, temperature = 0.7 } = requestBody;
 
     if (!messages || !Array.isArray(messages)) {
-      return res.status(400).json({ error: '缺少 messages 参数' });
+      return res.status(400).json({
+        success: false,
+        error: '缺少 messages 参数',
+        message: '请求必须包含 messages 数组'
+      });
     }
 
     // 从环境变量获取API密钥
@@ -44,6 +55,7 @@ export default async function handler(req, res) {
     if (!API_KEY) {
       console.error('DEEPSEEK_API_KEY 环境变量未设置');
       return res.status(500).json({
+        success: false,
         error: '服务器配置错误',
         message: 'API密钥未配置，请联系网站管理员'
       });
@@ -75,10 +87,20 @@ export default async function handler(req, res) {
     if (!response.ok) {
       const errorText = await response.text();
       console.error('DeepSeek API错误:', response.status, errorText);
+
+      // 尝试解析错误响应为JSON
+      let errorData;
+      try {
+        errorData = JSON.parse(errorText);
+      } catch {
+        errorData = { error: errorText };
+      }
+
       return res.status(response.status).json({
+        success: false,
         error: 'API请求失败',
         status: response.status,
-        message: errorText
+        message: errorData.error || errorText
       });
     }
 
@@ -92,15 +114,12 @@ export default async function handler(req, res) {
 
   } catch (error) {
     console.error('代理服务器错误:', error);
+
+    // 确保返回有效的JSON响应
     return res.status(500).json({
+      success: false,
       error: '服务器内部错误',
-      message: error.message
+      message: error.message || '未知错误'
     });
   }
 }
-
-// 配置CORS头
-export const config = {
-  runtime: 'edge', // 使用Vercel Edge Runtime以获得更好性能
-  regions: ['sin1'], // 新加坡区域，适合亚洲用户
-};
