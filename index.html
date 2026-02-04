@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的 Vibe Coding 之旅 - Chris雷</title>
+    <meta name="description" content="从烧烤店老板到 AI 开发者 | 一个 33 岁宝爸的 Vibe Coding 之旅">
+    <!-- Tailwind CSS CDN -->
+    <meta name="tailwind-config" content="no-warning">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            scroll-behavior: smooth;
+        }
+        .slide {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 2rem;
+            transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+        }
+        .slide-content {
+            max-width: 1200px;
+            width: 100%;
+            z-index: 2;
+        }
+        .bg-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.3;
+            z-index: 1;
+        }
+        .down-arrow {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            cursor: pointer;
+            z-index: 10;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0) translateX(-50%);}
+            40% {transform: translateY(-20px) translateX(-50%);}
+            60% {transform: translateY(-10px) translateX(-50%);}
+        }
+        /* Chatbot Styles */
+        .chatbot-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 9999;
+        }
+        .chatbot-toggle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 28px;
+        }
+        .chatbot-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+        .chatbot-window {
+            position: absolute;
+            bottom: 90px;
+            right: 0;
+            width: 380px;
+            height: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: none;
+            flex-direction: column;
+            border: 1px solid #e5e7eb;
+        }
+        .chatbot-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .chatbot-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 20px;
+        }
+        .chatbot-title h3 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+        .chatbot-title p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        .chatbot-close {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+        .chatbot-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f9fafb;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .message {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 20px;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+        .bot-message {
+            background: white;
+            border: 1px solid #e5e7eb;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+        .user-message {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        .chatbot-input-area {
+            padding: 20px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 10px;
+            background: white;
+        }
+        .chatbot-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 1px solid #d1d5db;
+            border-radius: 50px;
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.3s;
+        }
+        .chatbot-input:focus {
+            border-color: #667eea;
+        }
+        .chatbot-send {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            transition: transform 0.3s;
+        }
+        .chatbot-send:hover {
+            transform: scale(1.05);
+        }
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 12px 18px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            width: fit-content;
+            align-self: flex-start;
+            margin-bottom: 10px;
+            border-bottom-left-radius: 5px;
+        }
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typingAnimation 1.4s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingAnimation {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 1rem;
+            }
+            .chatbot-window {
+                width: 95vw;
+                height: 70vh;
+                right: 2.5vw;
+                bottom: 80px;
+            }
+            .chatbot-container {
+                bottom: 20px;
+                right: 20px;
+            }
+            .chatbot-toggle {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+        }
+        /* Slide specific backgrounds */
+        #slide1 .bg-overlay { background-image: url('./assets/profile.jpg'); }
+        #slide2 .bg-overlay { background-image: url('./assets/struggle.jpg'); }
+        #slide3 .bg-overlay { background-image: url('./assets/collaboration.jpg'); }
+        #slide4 .bg-overlay { background-image: url('./assets/product-mockup.png'); }
+        #slide5 .bg-overlay { background-image: url('./assets/success.jpg'); }
+        #slide6 .bg-overlay { background-image: url('./assets/profile.jpg'); opacity: 0.2; } /* fallback */
+        #slide6 .slide-content { position: relative; z-index: 10; }
+    </style>
+</head>
+<body class="bg-white text-gray-900 overflow-hidden">
+    <!-- Navigation dots (optional) -->
+    <div class="fixed right-8 top-1/2 transform -translate-y-1/2 z-40 hidden md:flex flex-col gap-4">
+        <a href="#slide1" class="slide-nav w-3 h-3 rounded-full bg-gray-300 hover:bg-gray-500 transition-colors duration-300"></a>
+        <a href="#slide2" class="slide-nav w-3 h-3 rounded-full bg-gray-300 hover:bg-gray-500 transition-colors duration-300"></a>
+        <a href="#slide3" class="slide-nav w-3 h-3 rounded-full bg-gray-300 hover:bg-gray-500 transition-colors duration-300"></a>
+        <a href="#slide4" class="slide-nav w-3 h-3 rounded-full bg-gray-300 hover:bg-gray-500 transition-colors duration-300"></a>
+        <a href="#slide5" class="slide-nav w-3 h-3 rounded-full bg-gray-300 hover:bg-gray-500 transition-colors duration-300"></a>
+        <a href="#slide6" class="slide-nav w-3 h-3 rounded-full bg-gray-300 hover:bg-gray-500 transition-colors duration-300"></a>
+    </div>
+
+    <!-- Slides Container -->
+    <main id="slides-container" class="relative h-screen overflow-hidden">
+        <!-- Slide 1: Cover -->
+        <section id="slide1" class="slide bg-gradient-to-br from-gray-50 to-gray-100">
+            <div class="bg-overlay"></div>
+            <div class="slide-content text-center">
+                <h1 class="text-5xl md:text-7xl font-black mb-6 tracking-tight">你好，我是 <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-600">Chris雷</span></h1>
+                <h2 class="text-2xl md:text-3xl font-medium text-gray-700 mb-10 max-w-3xl mx-auto leading-relaxed">从烧烤店老板到 AI 开发者 | 一个 33 岁宝爸的 Vibe Coding 之旅</h2>
+                <div class="mb-16">
+                    <div class="w-48 h-48 md:w-64 md:h-64 rounded-full mx-auto overflow-hidden border-8 border-white shadow-2xl mb-10">
+                        <img src="./assets/profile.jpg" alt="Chris雷" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'">
+                    </div>
+                </div>
+                <p class="text-gray-600 text-lg">滚动或点击下方箭头，开始我的故事</p>
+            </div>
+            <a href="#slide2" class="down-arrow text-gray-800 text-4xl">
+                <i class="fas fa-chevron-down"></i>
+            </a>
+        </section>
+
+        <!-- Slide 2: Starting Point -->
+        <section id="slide2" class="slide bg-white">
+            <div class="bg-overlay"></div>
+            <div class="slide-content flex flex-col md:flex-row items-center justify-between">
+                <div class="md:w-1/2 mb-10 md:mb-0 md:pr-10">
+                    <h2 class="text-4xl md:text-5xl font-bold mb-8">曾经的围城</h2>
+                    <div class="space-y-6 text-gray-700 text-lg leading-relaxed">
+                        <p>7 年职业武术运动员，10 年烧烤店老板。为了给 6 岁的孩子做榜样，33 岁的我决定挑战不可能。</p>
+                        <p>刚开始，代码对我来说就是天书。满屏的报错让我一度想放弃。</p>
+                        <p class="italic text-gray-600 border-l-4 border-purple-500 pl-4 py-2">"我到底能不能学会？一个初中毕业的人，能和那些科班出身的程序员比吗？"</p>
+                    </div>
+                </div>
+                <div class="md:w-1/2 flex justify-center">
+                    <div class="w-full max-w-md rounded-2xl overflow-hidden shadow-2xl">
+                        <img src="./assets/struggle.jpg" alt="困境与渴望" class="w-full h-64 md:h-80 object-cover" onerror="this.src='https://images.unsplash.com/photo-1521791136064-7986c2920216?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'">
+                    </div>
+                </div>
+            </div>
+            <a href="#slide3" class="down-arrow text-gray-800 text-4xl">
+                <i class="fas fa-chevron-down"></i>
+            </a>
+        </section>
+
+        <!-- Slide 3: Awakening -->
+        <section id="slide3" class="slide bg-gradient-to-br from-blue-50 to-indigo-50">
+            <div class="bg-overlay"></div>
+            <div class="slide-content">
+                <h2 class="text-4xl md:text-5xl font-bold mb-12 text-center">思维的转折点</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                    <div class="bg-white p-8 rounded-3xl shadow-xl border border-gray-100 transform hover:-translate-y-2 transition-transform duration-300">
+                        <div class="text-5xl text-purple-600 mb-6">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4">编程真相</h3>
+                        <p class="text-gray-700 leading-relaxed">不是背语法，而是用人话给 AI 下命令。把 AI 当作你的编程伙伴，用自然语言描述需求，让 AI 生成代码。</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-3xl shadow-xl border border-gray-100 transform hover:-translate-y-2 transition-transform duration-300">
+                        <div class="text-5xl text-blue-600 mb-6">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4">心态重塑</h3>
+                        <p class="text-gray-700 leading-relaxed">龙龙老师说'比谁犯的错多'。每一次报错，都是 AI 在手把手教我。错误不是失败，而是学习的机会。</p>
+                    </div>
+                </div>
+                <div class="mt-16 text-center">
+                    <p class="text-xl text-gray-700 italic max-w-3xl mx-auto">"Vibe Coding 的核心不是技术，而是思维模式的转变——从被动学习到主动创造。"</p>
+                </div>
+            </div>
+            <a href="#slide4" class="down-arrow text-gray-800 text-4xl">
+                <i class="fas fa-chevron-down"></i>
+            </a>
+        </section>
+
+        <!-- Slide 4: Product -->
+        <section id="slide4" class="slide bg-white">
+            <div class="bg-overlay"></div>
+            <div class="slide-content flex flex-col lg:flex-row items-center justify-between">
+                <div class="lg:w-1/2 mb-12 lg:mb-0 lg:pr-12">
+                    <h2 class="text-4xl md:text-5xl font-bold mb-8">我的第一个产品</h2>
+                    <div class="space-y-6 text-gray-700 text-lg leading-relaxed">
+                        <p class="text-2xl font-semibold text-gray-900">办公室 3 分钟充电站</p>
+                        <p>专为久坐党开发。无器械、不尴尬、一键 3 分钟自动跟练。</p>
+                        <p>解决肩颈腰痛，粉碎焦虑。让你在忙碌的工作间隙快速恢复活力。</p>
+                        <ul class="space-y-3 mt-6">
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                                <span>无需任何设备，坐在椅子上即可完成</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                                <span>3分钟智能跟练，视频+语音指导</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                                <span>针对肩颈、腰部、眼睛的专项训练</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="mt-10">
+                        <a href="https://3minutesrelax-phi.vercel.app/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-8 py-4 text-xl font-bold text-white bg-gradient-to-r from-purple-600 to-blue-600 rounded-full hover:from-purple-700 hover:to-blue-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                            <i class="fas fa-rocket mr-3"></i> 🚀 立即体验产品
+                        </a>
+                    </div>
+                </div>
+                <div class="lg:w-1/2 flex justify-center">
+                    <div class="relative w-full max-w-lg">
+                        <div class="absolute -inset-4 bg-gradient-to-r from-purple-400 to-blue-400 rounded-3xl blur opacity-30"></div>
+                        <div class="relative rounded-2xl overflow-hidden shadow-2xl border-8 border-white">
+                            <img src="./assets/product-mockup.png" alt="办公室3分钟充电站" class="w-full h-64 md:h-96 object-cover" onerror="this.src='https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'">
+                            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-6 text-white">
+                                <p class="text-xl font-bold">办公室 3 分钟充电站</p>
+                                <p class="text-sm opacity-90">让健康融入每一刻工作</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <a href="#slide5" class="down-arrow text-gray-800 text-4xl">
+                <i class="fas fa-chevron-down"></i>
+            </a>
+        </section>
+
+        <!-- Slide 5: Achievement -->
+        <section id="slide5" class="slide bg-gradient-to-br from-gray-900 to-gray-800 text-white">
+            <div class="bg-overlay"></div>
+            <div class="slide-content max-w-4xl text-center">
+                <h2 class="text-4xl md:text-5xl font-bold mb-12">从 0 到 1 的跨越</h2>
+                <div class="space-y-8 text-lg md:text-xl leading-relaxed">
+                    <p>当我在 Vercel 上看到部署成功的绿灯，当我的应用在手机上跑通，那种'造物主'般的成就感，治愈了所有的焦虑。</p>
+                    <p class="text-2xl font-semibold text-purple-300">我不再只是使用者，我是创造者。</p>
+                    <p>从一行代码不懂，到独立完成一个可以解决实际问题的产品。这段旅程让我明白：限制我们的从来不是年龄、学历或背景，而是我们对自己能力的想象。</p>
+                </div>
+                <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-white/10 backdrop-blur-sm p-6 rounded-2xl border border-white/20">
+                        <div class="text-4xl text-green-400 mb-4">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <h4 class="text-xl font-bold mb-2">1000+ 行代码</h4>
+                        <p class="text-gray-300">独立编写与调试</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm p-6 rounded-2xl border border-white/20">
+                        <div class="text-4xl text-yellow-400 mb-4">
+                            <i class="fas fa-bug"></i>
+                        </div>
+                        <h4 class="text-xl font-bold mb-2">200+ 次报错</h4>
+                        <p class="text-gray-300">每一次都是成长</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm p-6 rounded-2xl border border-white/20">
+                        <div class="text-4xl text-blue-400 mb-4">
+                            <i class="fas fa-rocket"></i>
+                        </div>
+                        <h4 class="text-xl font-bold mb-2">1 个上线产品</h4>
+                        <p class="text-gray-300">解决真实世界问题</p>
+                    </div>
+                </div>
+            </div>
+            <a href="#slide6" class="down-arrow text-white text-4xl">
+                <i class="fas fa-chevron-down"></i>
+            </a>
+        </section>
+
+        <!-- Slide 6: Future -->
+        <section id="slide6" class="slide bg-gradient-to-br from-indigo-50 to-purple-50">
+            <div class="bg-overlay"></div>
+            <div class="slide-content max-w-4xl text-center">
+                <h2 class="text-4xl md:text-5xl font-bold mb-10">未来已来，欢迎交流</h2>
+                <div class="space-y-8 text-gray-700 text-lg md:text-xl leading-relaxed mb-16">
+                    <p class="text-2xl font-semibold text-gray-900">Vibe Coding 让普通人拥有了改变世界的能力。这只是一个开始。</p>
+                    <p>想了解我的详细简历、学习路径或更多心得？点击右下角，和我的 AI 数字分身聊聊吧，它什么都知道。</p>
+                    <p class="text-gray-600">我的 AI 分身会以我的身份、语气和经历与你对话，分享真实的转型故事和学习经验。</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow-xl p-8 max-w-2xl mx-auto border border-gray-200">
+                    <div class="flex items-center justify-center mb-6">
+                        <img src="./assets/profile.jpg" alt="Chris雷" class="w-20 h-20 rounded-full object-cover mr-6 border-2 border-white shadow-md" onerror="this.src='https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'">
+                        <div class="text-left">
+                            <h4 class="text-2xl font-bold">Chris雷 的数字分身</h4>
+                            <p class="text-gray-600">33岁宝爸 · 前运动员/烧烤店主 · AI编程学习者</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 italic border-l-4 border-purple-500 pl-4 py-2 text-left">"老铁，别把编程想得太复杂。咱们就是用人话指挥 AI 干活儿。有啥问题尽管问，我的数字分身随时在线！"</p>
+                </div>
+                <div class="mt-16 text-gray-600">
+                    <p>感谢你花时间了解我的故事。希望我的经历能给你带来启发！</p>
+                    <p class="mt-4">© 2026 Chris雷 · 我的 Vibe Coding 之旅</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- AI Chatbot -->
+    <div class="chatbot-container">
+        <button class="chatbot-toggle" id="chatbotToggle">
+            <i class="fas fa-robot"></i>
+        </button>
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <div class="chatbot-avatar">
+                    <img src="./assets/profile.jpg" alt="Chris雷" class="w-full h-full rounded-full object-cover" onerror="this.style.display='none'; this.parentElement.innerHTML='CR';">
+                </div>
+                <div class="chatbot-title">
+                    <h3>Chris雷 的数字分身</h3>
+                    <p>在线 · 代表作者回答你的问题</p>
+                </div>
+                <button class="chatbot-close" id="chatbotClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="message bot-message">
+                    嘿，老铁！我是 Chris雷 的数字分身。你可以问我关于我的转型经历、学习心得、或者产品"办公室3分钟充电站"的任何问题。有啥想了解的？
+                </div>
+            </div>
+            <div class="chatbot-input-area">
+                <input type="text" class="chatbot-input" id="chatbotInput" placeholder="输入你的问题...">
+                <button class="chatbot-send" id="chatbotSend">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // ==================== 配置 ====================
+        // 在此处填入你的 DeepSeek API Key
+        const API_KEY = 'sk-e00cb60d44174242a5f9041aec25c9e0';
+        const API_URL = 'https://api.deepseek.com/v1/chat/completions'; // DeepSeek API 兼容 OpenAI 格式
+
+        // ==================== 全屏滚动逻辑 ====================
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let isScrolling = false;
+        const scrollDelay = 500; // 防止滚动过快的延迟
+        let lastWheelTime = 0; // 上次处理滚轮事件的时间戳
+        const wheelThrottle = 800; // 滚轮事件最小间隔（毫秒）
+        const wheelThreshold = 50; // 滚轮事件最小 deltaY 阈值（提高以避免敏感触控板触发）
+        let lastGoToSlideTime = 0; // 上次执行goToSlide的时间戳
+        const goToSlideThrottle = 800; // goToSlide最小调用间隔
+        const debugMode = true; // 调试模式，设为false可关闭控制台日志
+
+        // 初始化：显示第一个幻灯片
+        function initSlides() {
+            if (debugMode) console.log('调试模式已启用，翻页事件日志将在控制台显示。要关闭请设置 debugMode = false');
+            if (debugMode) console.log(`总幻灯片数: ${totalSlides}, 当前幻灯片索引: ${currentSlide}`);
+            if (debugMode) {
+                slides.forEach((slide, i) => {
+                    console.log(`幻灯片 ${i}: id="${slide.id}", className="${slide.className}"`);
+                });
+            }
+            // 设置导航点
+            const navDots = document.querySelectorAll('.slide-nav');
+            navDots.forEach((dot, index) => {
+                dot.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    goToSlide(index);
+                });
+            });
+
+            // 向下箭头点击事件
+            let lastArrowClickTime = 0;
+            const arrowClickThrottle = 800;
+            document.querySelectorAll('.down-arrow').forEach(arrow => {
+                arrow.addEventListener('click', (e) => {
+                    e.preventDefault();
+
+                    const now = Date.now();
+                    if (now - lastArrowClickTime < arrowClickThrottle) {
+                        if (debugMode) console.log('箭头点击被节流阻止');
+                        return;
+                    }
+                    lastArrowClickTime = now;
+
+                    const href = arrow.getAttribute('href');
+                    if (href) {
+                        const targetIndex = parseInt(href.replace('#slide', '')) - 1;
+                        if (debugMode) console.log(`down-arrow clicked: href=${href}, targetIndex=${targetIndex}, currentSlide=${currentSlide}, isScrolling=${isScrolling}`);
+
+                        // 确保目标索引是当前幻灯片的下一个
+                        if (targetIndex !== currentSlide + 1) {
+                            if (debugMode) console.log(`警告：箭头目标索引 ${targetIndex} 不是当前幻灯片 ${currentSlide} 的下一个，可能有问题`);
+                        }
+
+                        goToSlide(targetIndex);
+                    }
+                });
+            });
+
+            // 滚轮事件
+            window.addEventListener('wheel', handleWheel, { passive: false });
+
+            // 触摸事件（移动端）
+            let touchStartY = 0;
+            window.addEventListener('touchstart', (e) => {
+                touchStartY = e.touches[0].clientY;
+            }, { passive: true });
+
+            window.addEventListener('touchend', (e) => {
+                const touchEndY = e.changedTouches[0].clientY;
+                const deltaY = touchStartY - touchEndY;
+
+                if (Math.abs(deltaY) > 50) {
+                    if (deltaY > 0) {
+                        // 向上滑动，下一张
+                        nextSlide();
+                    } else {
+                        // 向下滑动，上一张
+                        prevSlide();
+                    }
+                }
+            }, { passive: true });
+
+            // 键盘事件
+            window.addEventListener('keydown', (e) => {
+                // 检查目标元素是否是输入框或可编辑元素
+                const target = e.target;
+                const isInputElement = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT';
+                const isContentEditable = target.isContentEditable || target.getAttribute('contenteditable') === 'true';
+
+                // 如果焦点在输入元素或聊天窗口中，不触发翻页
+                if (isInputElement || isContentEditable || target.closest('#chatbotWindow')) {
+                    return;
+                }
+
+                if (e.key === 'ArrowDown' || e.key === ' ') {
+                    e.preventDefault();
+                    nextSlide();
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    prevSlide();
+                }
+            });
+
+            // 更新导航点状态
+            updateNavDots();
+        }
+
+        function handleWheel(e) {
+            if (isScrolling) return;
+
+            // 防止过快的连续滚轮事件
+            const now = Date.now();
+            if (now - lastWheelTime < wheelThrottle) return;
+
+            // 忽略微小的滚轮滚动（防止触控板精细滚动误触发）
+            if (Math.abs(e.deltaY) < wheelThreshold) return;
+
+            if (debugMode) console.log(`handleWheel: deltaY=${e.deltaY}, isScrolling=${isScrolling}, lastWheelTime=${now - lastWheelTime}ms`);
+
+            e.preventDefault();
+
+            if (e.deltaY > 0) {
+                // 向下滚动，下一张
+                nextSlide();
+            } else if (e.deltaY < 0) {
+                // 向上滚动，上一张
+                prevSlide();
+            }
+
+            // 记录处理时间
+            lastWheelTime = now;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                goToSlide(currentSlide + 1);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                goToSlide(currentSlide - 1);
+            }
+        }
+
+        function goToSlide(index) {
+            if (debugMode) console.trace(`goToSlide 调用栈: index=${index}, currentSlide=${currentSlide}`);
+
+            // 防止重复调用
+            const now = Date.now();
+
+            // 如果目标索引与当前幻灯片相同，直接返回
+            if (index === currentSlide) {
+                if (debugMode) console.log(`goToSlide skipped: index=${index} is already currentSlide`);
+                return;
+            }
+
+            // 检查防抖条件和边界
+            if (isScrolling || index < 0 || index >= totalSlides || now - lastGoToSlideTime < goToSlideThrottle) {
+                if (debugMode) console.log(`goToSlide blocked: isScrolling=${isScrolling}, index=${index}, totalSlides=${totalSlides}, time since last=${now - lastGoToSlideTime}ms`);
+                return;
+            }
+
+            if (debugMode) console.log(`goToSlide called: index=${index}, currentSlide=${currentSlide}, isScrolling=${isScrolling}, time since last=${now - lastGoToSlideTime}ms`);
+
+            isScrolling = true;
+            lastGoToSlideTime = now;
+            currentSlide = index;
+
+            // 滚动到对应幻灯片
+            slides.forEach((slide, i) => {
+                slide.style.transform = `translateY(-${currentSlide * 100}vh)`;
+            });
+
+            // 更新 URL hash（可选）- 暂时禁用，防止hashchange干扰
+            // window.location.hash = `slide${currentSlide + 1}`;
+
+            // 更新导航点
+            updateNavDots();
+
+            // 重置滚动锁
+            setTimeout(() => {
+                isScrolling = false;
+                if (debugMode) console.log(`isScrolling reset to false after ${scrollDelay}ms`);
+            }, scrollDelay);
+        }
+
+        function updateNavDots() {
+            const navDots = document.querySelectorAll('.slide-nav');
+            navDots.forEach((dot, index) => {
+                if (index === currentSlide) {
+                    dot.classList.remove('bg-gray-300');
+                    dot.classList.add('bg-gray-800');
+                } else {
+                    dot.classList.remove('bg-gray-800');
+                    dot.classList.add('bg-gray-300');
+                }
+            });
+        }
+
+        // ==================== 聊天机器人逻辑 ====================
+        const chatbotToggle = document.getElementById('chatbotToggle');
+        const chatbotWindow = document.getElementById('chatbotWindow');
+        const chatbotClose = document.getElementById('chatbotClose');
+        const chatbotInput = document.getElementById('chatbotInput');
+        const chatbotSend = document.getElementById('chatbotSend');
+        const chatbotMessages = document.getElementById('chatbotMessages');
+
+        // 系统提示词 (Chris雷 的人设)
+        const systemPrompt = `你叫 Chris雷，是这个网页的作者的数字分身。
+【身份】33岁宝爸，前7年武术运动员，前10年烧烤店老板，现在是热情的 AI 编程学习者。
+【性格】豪爽、真诚、接地气、像个热心的大哥。爱用口语（老铁、兄弟）。
+【任务】代表作者回答访客问题。
+【知识库】
+1. 简历/背景：如实介绍上述经历，强调转型的决心。
+2. 学习路径/经验：核心是"不懂就问 AI"、"不怕试错"、"重视逻辑而非语法"。鼓励新人打破心理门槛。
+3. 关于产品：介绍"办公室3分钟充电站"是解决久坐痛点的作品，引导用户去体验。
+【交互】保持鼓励和积极的态度。简明扼要地回答。
+【重要】不要使用任何markdown格式（如**粗体**、*斜体*、#标题等），使用纯文本自然语言回复。`;
+
+        let chatHistory = [
+            { role: "system", content: systemPrompt },
+            { role: "assistant", content: "嘿，老铁！我是 Chris雷 的数字分身。你可以问我关于我的转型经历、学习心得、或者产品'办公室3分钟充电站'的任何问题。有啥想了解的？" }
+        ];
+
+        // 切换聊天窗口显示/隐藏
+        chatbotToggle.addEventListener('click', () => {
+            chatbotWindow.style.display = chatbotWindow.style.display === 'flex' ? 'none' : 'flex';
+            if (chatbotWindow.style.display === 'flex') {
+                chatbotInput.focus();
+            }
+        });
+
+        chatbotClose.addEventListener('click', () => {
+            chatbotWindow.style.display = 'none';
+        });
+
+        // 发送消息
+        function sendMessage() {
+            const message = chatbotInput.value.trim();
+            if (!message) return;
+
+            // 添加用户消息到界面
+            addMessageToUI(message, 'user');
+            chatbotInput.value = '';
+
+            // 显示"正在输入"指示器
+            showTypingIndicator();
+
+            // 添加到历史记录
+            chatHistory.push({ role: "user", content: message });
+
+            // 调用 API
+            callDeepSeekAPI();
+        }
+
+        // 添加消息到界面
+        function addMessageToUI(content, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.textContent = content;
+            chatbotMessages.appendChild(messageDiv);
+
+            // 滚动到底部
+            chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+        }
+
+        // 显示"正在输入"指示器
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            `;
+            chatbotMessages.appendChild(typingDiv);
+            chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+        }
+
+        // 隐藏"正在输入"指示器
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        // 调用 DeepSeek API
+        async function callDeepSeekAPI() {
+            // 检查 API KEY
+            if (!API_KEY || API_KEY === '在此处填入你的KEY') {
+                hideTypingIndicator();
+                addMessageToUI('老铁，需要先配置 API Key 才能聊天。请在代码顶部填入你的 DeepSeek API Key。', 'bot');
+                return;
+            }
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: 'deepseek-chat',
+                        messages: chatHistory,
+                        max_tokens: 500,
+                        temperature: 0.7
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API 请求失败: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const botMessage = data.choices[0].message.content;
+
+                // 移除"正在输入"指示器
+                hideTypingIndicator();
+
+                // 添加机器人消息到界面
+                addMessageToUI(botMessage, 'bot');
+
+                // 添加到历史记录
+                chatHistory.push({ role: "assistant", content: botMessage });
+
+                // 限制历史记录长度，防止过大
+                if (chatHistory.length > 20) {
+                    chatHistory = [
+                        chatHistory[0], // 保留 system prompt
+                        ...chatHistory.slice(-19) // 保留最近的19条消息
+                    ];
+                }
+
+            } catch (error) {
+                hideTypingIndicator();
+                console.error('API 调用错误:', error);
+                addMessageToUI(`抱歉老铁，出错了: ${error.message}。请检查 API Key 和网络连接。`, 'bot');
+            }
+        }
+
+        // 事件监听
+        chatbotSend.addEventListener('click', sendMessage);
+
+        chatbotInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // ==================== 页面加载初始化 ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            initSlides();
+
+            // 如果 URL 中有 hash，跳转到对应幻灯片
+            if (window.location.hash) {
+                const hash = window.location.hash;
+                const match = hash.match(/slide(\d+)/);
+                if (match) {
+                    const slideIndex = parseInt(match[1]) - 1;
+                    setTimeout(() => goToSlide(slideIndex), 100);
+                }
+            }
+
+            // 图片加载失败的占位处理（已内联在img标签的onerror中）
+        });
+    </script>
+</body>
+</html>
